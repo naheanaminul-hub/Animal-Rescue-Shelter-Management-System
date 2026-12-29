@@ -30,16 +30,14 @@ export default function Navbar() {
   const navRef = useRef(null);
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openMenu, setOpenMenu] = useState(null); // 'adopt' | 'services' | 'account' | null
+  const [openMenu, setOpenMenu] = useState(null);
   const [pendingClaimsCount, setPendingClaimsCount] = useState(0);
 
-  // Close dropdowns & mobile drawer on route change
   useEffect(() => {
     setOpenMenu(null);
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
-  // Close dropdowns when clicking outside navbar
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (navRef.current && !navRef.current.contains(event.target)) {
@@ -92,16 +90,16 @@ export default function Navbar() {
 
   const topLinkClass = ({ isActive }) =>
     `text-sm font-semibold transition-colors ${
-      isActive ? 'text-[#C86A1A]' : 'text-[#5C3A21] hover:text-[#C86A1A]'
+      isActive ? 'text-primary-600' : 'text-slate-700 hover:text-primary-600'
     }`;
 
   const dropdownItemClass =
-    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#5C3A21] transition hover:bg-[#FBF6EE] hover:text-[#C86A1A]';
+    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-primary-50 hover:text-primary-700';
 
   return (
     <header
       ref={navRef}
-      className="sticky top-0 z-40 border-b border-[#EFE3D2] bg-[#FBF6EE]/95 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_2px_rgba(15,23,42,0.03)] backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Left: Brand Logo */}
@@ -123,8 +121,8 @@ export default function Navbar() {
               aria-expanded={openMenu === 'adopt'}
               className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
                 isAdoptActive || openMenu === 'adopt'
-                  ? 'text-[#C86A1A]'
-                  : 'text-[#5C3A21] hover:text-[#C86A1A]'
+                  ? 'text-primary-600'
+                  : 'text-slate-700 hover:text-primary-600'
               }`}
             >
               <span>Adopt</span>
@@ -136,20 +134,20 @@ export default function Navbar() {
             </button>
 
             {openMenu === 'adopt' && (
-              <div className="animate-fade-in absolute left-0 top-full mt-3 w-60 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
+              <div className="animate-fade-in absolute left-0 top-full mt-3 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
                 <Link to="/adoptions" className={dropdownItemClass}>
-                  <HeartHandshake className="h-4 w-4 text-[#C86A1A]" />
+                  <HeartHandshake className="h-4 w-4 text-primary-600" />
                   <span>Browse Available Pets</span>
                 </Link>
                 {isAuthenticated && (
                   <Link to="/adoptions/my-requests" className={dropdownItemClass}>
-                    <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                    <ClipboardList className="h-4 w-4 text-primary-600" />
                     <span>My Adoption Requests</span>
                   </Link>
                 )}
                 {user && ['admin', 'shelter_staff'].includes(user.role) && (
                   <Link to="/adoptions/manage" className={dropdownItemClass}>
-                    <LayoutDashboard className="h-4 w-4 text-[#C86A1A]" />
+                    <LayoutDashboard className="h-4 w-4 text-primary-600" />
                     <span>Manage Adoption Listings</span>
                   </Link>
                 )}
@@ -157,7 +155,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Services Dropdown (Rescue, Lost & Found, Shelters, Marketplace, Claims) */}
+          {/* Services Dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -165,13 +163,13 @@ export default function Navbar() {
               aria-expanded={openMenu === 'services'}
               className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
                 isServicesActive || openMenu === 'services'
-                  ? 'text-[#C86A1A]'
-                  : 'text-[#5C3A21] hover:text-[#C86A1A]'
+                  ? 'text-primary-600'
+                  : 'text-slate-700 hover:text-primary-600'
               }`}
             >
               <span>Services</span>
               {pendingClaimsCount > 0 && (
-                <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C86A1A] px-1 text-[10px] font-bold text-white">
+                <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
                   {pendingClaimsCount}
                 </span>
               )}
@@ -183,50 +181,50 @@ export default function Navbar() {
             </button>
 
             {openMenu === 'services' && (
-              <div className="animate-fade-in absolute left-0 top-full mt-3 w-72 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
-                <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+              <div className="animate-fade-in absolute left-0 top-full mt-3 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Rescue &amp; Recovery
                 </p>
                 <Link to="/lost-found" className={dropdownItemClass}>
-                  <Search className="h-4 w-4 text-[#C86A1A]" />
+                  <Search className="h-4 w-4 text-primary-600" />
                   <span>Lost &amp; Found (+ AI Match)</span>
                 </Link>
                 <Link to="/lost-found/new" className={dropdownItemClass}>
-                  <Plus className="h-4 w-4 text-[#C86A1A]" />
+                  <Plus className="h-4 w-4 text-primary-600" />
                   <span>Report Missing or Found Pet</span>
                 </Link>
                 <Link to="/rescues" className={dropdownItemClass}>
-                  <Ambulance className="h-4 w-4 text-rose-600" />
+                  <Ambulance className="h-4 w-4 text-rose-500" />
                   <span>Emergency Rescue Hub</span>
                 </Link>
                 <Link to="/rescues/new" className={dropdownItemClass}>
-                  <Plus className="h-4 w-4 text-rose-600" />
+                  <Plus className="h-4 w-4 text-rose-500" />
                   <span>Report Emergency Rescue</span>
                 </Link>
 
-                <div className="my-1.5 border-t border-[#EFE3D2]" />
-                <p className="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+                <div className="my-1.5 border-t border-slate-100" />
+                <p className="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Care &amp; Community
                 </p>
                 <Link to="/shelters" className={dropdownItemClass}>
-                  <Building2 className="h-4 w-4 text-[#C86A1A]" />
+                  <Building2 className="h-4 w-4 text-primary-600" />
                   <span>Partner Shelters</span>
                 </Link>
                 <Link to="/marketplace" className={dropdownItemClass}>
-                  <Store className="h-4 w-4 text-[#C86A1A]" />
+                  <Store className="h-4 w-4 text-primary-600" />
                   <span>Pet Marketplace</span>
                 </Link>
                 {isAuthenticated && (
                   <>
                     <Link to="/medical" className={dropdownItemClass}>
-                      <Stethoscope className="h-4 w-4 text-[#C86A1A]" />
+                      <Stethoscope className="h-4 w-4 text-primary-600" />
                       <span>Medical Records</span>
                     </Link>
                     <Link to="/claims" className={dropdownItemClass}>
-                      <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                      <ShieldCheck className="h-4 w-4 text-primary-600" />
                       <span className="flex-1">Ownership Claims</span>
                       {pendingClaimsCount > 0 && (
-                        <span className="rounded-full bg-[#C86A1A] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                           {pendingClaimsCount}
                         </span>
                       )}
@@ -239,19 +237,19 @@ export default function Navbar() {
 
           <a
             href="/#how-it-works"
-            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+            className="text-sm font-semibold text-slate-700 transition-colors hover:text-primary-600"
           >
             How it works
           </a>
           <a
             href="/#testimonials"
-            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+            className="text-sm font-semibold text-slate-700 transition-colors hover:text-primary-600"
           >
             Testimonials
           </a>
           <a
             href="/#contact"
-            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+            className="text-sm font-semibold text-slate-700 transition-colors hover:text-primary-600"
           >
             Contact Us
           </a>
@@ -264,9 +262,9 @@ export default function Navbar() {
               {user?.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#4A2C16] px-4 py-2 text-sm font-semibold text-[#FBF6EE] shadow-sm transition hover:bg-[#3A2110]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                 >
-                  <LayoutDashboard className="h-4 w-4 text-[#F3B06B]" />
+                  <LayoutDashboard className="h-4 w-4 text-emerald-400" />
                   <span>Admin</span>
                 </Link>
               )}
@@ -276,37 +274,37 @@ export default function Navbar() {
                   type="button"
                   onClick={() => toggleMenu('account')}
                   aria-expanded={openMenu === 'account'}
-                  className="inline-flex items-center gap-2 rounded-md border border-[#C86A1A]/50 bg-[#FFFDF9] px-4 py-2 text-sm font-semibold text-[#4A2C16] transition hover:bg-[#F4ECDF]"
+                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary-500/50 hover:bg-slate-50"
                 >
-                  <User className="h-4 w-4 text-[#C86A1A]" />
+                  <User className="h-4 w-4 text-primary-600" />
                   <span className="max-w-[120px] truncate">{user?.name}</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-[#7A5C43] transition-transform ${
+                    className={`h-3.5 w-3.5 text-slate-500 transition-transform ${
                       openMenu === 'account' ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
                 {openMenu === 'account' && (
-                  <div className="animate-fade-in absolute right-0 top-full mt-3 w-56 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
-                    <div className="border-b border-[#EFE3D2] px-3 py-2">
-                      <p className="truncate text-sm font-bold text-[#4A2C16]">{user?.name}</p>
-                      <p className="truncate text-xs text-[#8B6B4F]">{user?.email}</p>
+                  <div className="animate-fade-in absolute right-0 top-full mt-3 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                    <div className="border-b border-slate-100 px-3 py-2">
+                      <p className="truncate text-sm font-bold text-slate-900">{user?.name}</p>
+                      <p className="truncate text-xs text-slate-500">{user?.email}</p>
                     </div>
                     <div className="mt-1 space-y-0.5">
                       <Link to="/profile" className={dropdownItemClass}>
-                        <User className="h-4 w-4 text-[#C86A1A]" />
+                        <User className="h-4 w-4 text-primary-600" />
                         <span>My Profile</span>
                       </Link>
                       <Link to="/adoptions/my-requests" className={dropdownItemClass}>
-                        <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                        <ClipboardList className="h-4 w-4 text-primary-600" />
                         <span>Adoption Requests</span>
                       </Link>
                       <Link to="/claims" className={dropdownItemClass}>
-                        <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                        <ShieldCheck className="h-4 w-4 text-primary-600" />
                         <span className="flex-1">Ownership Claims</span>
                         {pendingClaimsCount > 0 && (
-                          <span className="rounded-full bg-[#C86A1A] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                             {pendingClaimsCount}
                           </span>
                         )}
@@ -314,7 +312,7 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
                       >
                         <LogOut className="h-4 w-4" />
                         <span>Log Out</span>
@@ -328,13 +326,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-md border border-[#C86A1A]/55 bg-[#FBF6EE] px-5 py-2 text-sm font-semibold text-[#5C3A21] transition hover:bg-[#F3E7D5]"
+                className="rounded-md border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary-500 hover:bg-primary-50 hover:text-primary-700"
               >
                 Log In
               </Link>
               <Link
                 to="/register"
-                className="rounded-md bg-[#C86A1A] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#C86A1A]/20 transition hover:bg-[#AE5810]"
+                className="rounded-md bg-primary-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-primary-600/20 transition hover:bg-primary-700"
               >
                 Sign Up
               </Link>
@@ -346,7 +344,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-md border border-[#E8DAC6] p-2 text-[#5C3A21] transition hover:bg-[#F4ECDF] lg:hidden"
+          className="inline-flex items-center justify-center rounded-md border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -355,17 +353,17 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="animate-fade-in border-t border-[#E8DAC6] bg-[#FFFDF9] px-4 py-4 shadow-lg lg:hidden">
+        <div className="animate-fade-in border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden">
           <div className="space-y-4">
             <div className="space-y-1">
-              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Explore
               </p>
               <Link to="/" className={dropdownItemClass}>
                 Home
               </Link>
               <Link to="/adoptions" className={dropdownItemClass}>
-                <HeartHandshake className="h-4 w-4 text-[#C86A1A]" />
+                <HeartHandshake className="h-4 w-4 text-primary-600" />
                 <span>Browse Available Pets</span>
               </Link>
               <a href="/#how-it-works" onClick={() => setMobileOpen(false)} className={dropdownItemClass}>
@@ -379,72 +377,72 @@ export default function Navbar() {
               </a>
             </div>
 
-            <div className="space-y-1 border-t border-[#EFE3D2] pt-3">
-              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+            <div className="space-y-1 border-t border-slate-100 pt-3">
+              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Services
               </p>
               <Link to="/lost-found" className={dropdownItemClass}>
-                <Search className="h-4 w-4 text-[#C86A1A]" />
+                <Search className="h-4 w-4 text-primary-600" />
                 <span>Lost &amp; Found (+ AI Match)</span>
               </Link>
               <Link to="/rescues" className={dropdownItemClass}>
-                <Ambulance className="h-4 w-4 text-rose-600" />
+                <Ambulance className="h-4 w-4 text-rose-500" />
                 <span>Emergency Rescue</span>
               </Link>
               <Link to="/shelters" className={dropdownItemClass}>
-                <Building2 className="h-4 w-4 text-[#C86A1A]" />
+                <Building2 className="h-4 w-4 text-primary-600" />
                 <span>Partner Shelters</span>
               </Link>
               <Link to="/marketplace" className={dropdownItemClass}>
-                <Store className="h-4 w-4 text-[#C86A1A]" />
+                <Store className="h-4 w-4 text-primary-600" />
                 <span>Pet Marketplace</span>
               </Link>
               {isAuthenticated && (
                 <>
                   <Link to="/medical" className={dropdownItemClass}>
-                    <Stethoscope className="h-4 w-4 text-[#C86A1A]" />
+                    <Stethoscope className="h-4 w-4 text-primary-600" />
                     <span>Medical Records</span>
                   </Link>
                   <Link to="/claims" className={dropdownItemClass}>
-                    <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                    <ShieldCheck className="h-4 w-4 text-primary-600" />
                     <span className="flex-1">Ownership Claims</span>
                     {pendingClaimsCount > 0 && (
-                      <span className="rounded-full bg-[#C86A1A] px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
                         {pendingClaimsCount}
                       </span>
                     )}
                   </Link>
                   <Link to="/adoptions/my-requests" className={dropdownItemClass}>
-                    <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                    <ClipboardList className="h-4 w-4 text-primary-600" />
                     <span>My Adoption Requests</span>
                   </Link>
                 </>
               )}
             </div>
 
-            <div className="border-t border-[#EFE3D2] pt-3">
+            <div className="border-t border-slate-100 pt-3">
               {isAuthenticated ? (
                 <div className="flex flex-col gap-2">
                   {user?.role === 'admin' && (
                     <Link
                       to="/admin"
-                      className="flex items-center justify-center gap-2 rounded-md bg-[#4A2C16] px-4 py-2.5 text-sm font-semibold text-[#FBF6EE]"
+                      className="flex items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white"
                     >
-                      <LayoutDashboard className="h-4 w-4 text-[#F3B06B]" />
+                      <LayoutDashboard className="h-4 w-4 text-emerald-400" />
                       <span>Admin Dashboard</span>
                     </Link>
                   )}
                   <Link
                     to="/profile"
-                    className="flex items-center justify-center gap-2 rounded-md border border-[#C86A1A]/50 bg-[#FBF6EE] px-4 py-2.5 text-sm font-semibold text-[#4A2C16]"
+                    className="flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800"
                   >
-                    <User className="h-4 w-4 text-[#C86A1A]" />
+                    <User className="h-4 w-4 text-primary-600" />
                     <span>{user?.name} (Profile)</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center justify-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700"
+                    className="flex items-center justify-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Log Out</span>
@@ -454,13 +452,13 @@ export default function Navbar() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     to="/login"
-                    className="rounded-md border border-[#C86A1A]/55 bg-[#FBF6EE] py-2.5 text-center text-sm font-semibold text-[#5C3A21]"
+                    className="rounded-md border border-slate-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-700"
                   >
                     Log In
                   </Link>
                   <Link
                     to="/register"
-                    className="rounded-md bg-[#C86A1A] py-2.5 text-center text-sm font-semibold text-white"
+                    className="rounded-md bg-primary-600 py-2.5 text-center text-sm font-semibold text-white"
                   >
                     Sign Up
                   </Link>
