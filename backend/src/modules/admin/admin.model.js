@@ -247,12 +247,12 @@ const listLostFound = async ({ search, type, status, page, limit }) => {
   );
   const [rows] = await pool.query(
     `SELECT p.id, p.post_type, p.title, p.species, p.breed, p.location, p.city,
-            DATE_FORMAT(p.event_date, '%Y-%m-%d') AS event_date, p.status, p.image_url, p.created_at,
+            p.event_date, p.status, p.image_url, p.created_at,
             u.name AS reporter_name, u.email AS reporter_email
      FROM lost_found_posts p
      INNER JOIN users u ON p.user_id = u.id
      ${where}
-     ORDER BY FIELD(p.status, 'active', 'resolved'), p.created_at DESC
+     ORDER BY CASE p.status WHEN 'active' THEN 1 WHEN 'resolved' THEN 2 ELSE 3 END, p.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
@@ -302,7 +302,7 @@ const listClaims = async ({ search, status, page, limit }) => {
      INNER JOIN users claimant ON c.claimant_id = claimant.id
      INNER JOIN users owner ON p.user_id = owner.id
      ${where}
-     ORDER BY FIELD(c.status, 'pending', 'approved', 'rejected'), c.created_at DESC
+     ORDER BY CASE c.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'rejected' THEN 3 ELSE 4 END, c.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
@@ -350,7 +350,7 @@ const listAdoptions = async ({ search, status, page, limit }) => {
      INNER JOIN adoption_animals a ON r.animal_id = a.id
      INNER JOIN users applicant ON r.applicant_id = applicant.id
      ${where}
-     ORDER BY FIELD(r.status, 'pending', 'approved', 'rejected', 'cancelled'), r.created_at DESC
+     ORDER BY CASE r.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'rejected' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END, r.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
@@ -400,7 +400,7 @@ const listMarketplace = async ({ search, category, status, page, limit }) => {
      FROM marketplace_listings m
      INNER JOIN users u ON m.seller_id = u.id
      ${where}
-     ORDER BY FIELD(m.status, 'active', 'sold', 'inactive'), m.created_at DESC
+     ORDER BY CASE m.status WHEN 'active' THEN 1 WHEN 'sold' THEN 2 WHEN 'inactive' THEN 3 ELSE 4 END, m.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
@@ -448,8 +448,8 @@ const listRescues = async ({ search, severity, status, page, limit }) => {
      INNER JOIN users rep ON r.reporter_id = rep.id
      LEFT JOIN users vol ON r.assigned_volunteer_id = vol.id
      ${where}
-     ORDER BY FIELD(r.status, 'reported', 'dispatched', 'rescued', 'closed'),
-              FIELD(r.severity, 'critical', 'high', 'medium', 'low'),
+     ORDER BY CASE r.status WHEN 'reported' THEN 1 WHEN 'dispatched' THEN 2 WHEN 'rescued' THEN 3 WHEN 'closed' THEN 4 ELSE 5 END,
+              CASE r.severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 WHEN 'low' THEN 4 ELSE 5 END,
               r.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]

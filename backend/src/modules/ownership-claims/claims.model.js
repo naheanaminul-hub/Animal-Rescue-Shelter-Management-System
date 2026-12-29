@@ -101,7 +101,7 @@ const listClaims = async ({ userId, role, scope = 'received', status = 'all' }) 
   const [claims] = await pool.query(
     `${CLAIM_SELECT}
      ${whereClause}
-     ORDER BY FIELD(c.status, 'pending', 'approved', 'rejected'), c.created_at DESC`,
+     ORDER BY CASE c.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'rejected' THEN 3 ELSE 4 END, c.created_at DESC`,
     params
   );
 

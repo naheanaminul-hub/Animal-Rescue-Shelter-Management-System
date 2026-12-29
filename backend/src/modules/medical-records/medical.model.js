@@ -9,8 +9,8 @@ const RECORD_SELECT = `
     mr.title,
     mr.vet_name,
     mr.clinic_name,
-    DATE_FORMAT(mr.treatment_date, '%Y-%m-%d') AS treatment_date,
-    DATE_FORMAT(mr.next_due_date, '%Y-%m-%d') AS next_due_date,
+    mr.treatment_date,
+    mr.next_due_date,
     mr.medication,
     mr.cost,
     mr.notes,
@@ -76,15 +76,20 @@ const listRecords = async ({ animalId, shelterId, recordType, status, search } =
     params
   );
 
-  const [[stats]] = await pool.query(`
-    SELECT
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const plus30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  const [[stats]] = await pool.query(
+    `SELECT
       COUNT(*) AS total_records,
       SUM(CASE WHEN record_type = 'vaccination' THEN 1 ELSE 0 END) AS vaccinations,
       SUM(CASE WHEN record_type IN ('treatment', 'surgery') THEN 1 ELSE 0 END) AS treatments,
-      SUM(CASE WHEN next_due_date IS NOT NULL AND next_due_date < CURDATE() THEN 1 ELSE 0 END) AS overdue_count,
-      SUM(CASE WHEN next_due_date IS NOT NULL AND next_due_date >= CURDATE() AND next_due_date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS upcoming_30_days
-    FROM medical_records
-  `);
+      SUM(CASE WHEN next_due_date IS NOT NULL AND next_due_date < ? THEN 1 ELSE 0 END) AS overdue_count,
+      SUM(CASE WHEN next_due_date IS NOT NULL AND next_due_date >= ? AND next_due_date <= ? THEN 1 ELSE 0 END) AS upcoming_30_days
+    FROM medical_records`,
+    [todayStr, todayStr, plus30]
+  );
 
   return {
     records,
@@ -100,6 +105,10 @@ const listRecords = async ({ animalId, shelterId, recordType, status, search } =
 
 const getUpcomingReminders = async ({ daysAhead = 30 } = {}) => {
   const safeDays = Math.min(Math.max(Number(daysAhead) || 30, 1), 180);
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const cutoffStr = new Date(todayUtc + safeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
   const [rows] = await pool.query(
     `SELECT
       mr.id,
@@ -108,8 +117,7 @@ const getUpcomingReminders = async ({ daysAhead = 30 } = {}) => {
       mr.title,
       mr.vet_name,
       mr.clinic_name,
-      DATE_FORMAT(mr.next_due_date, '%Y-%m-%d') AS next_due_date,
-      DATEDIFF(mr.next_due_date, CURDATE()) AS days_until_due,
+      mr.next_due_date,
       sa.name AS animal_name,
       sa.species AS animal_species,
       sa.kennel_code,
@@ -119,18 +127,24 @@ const getUpcomingReminders = async ({ daysAhead = 30 } = {}) => {
      INNER JOIN shelters s ON sa.shelter_id = s.id
      WHERE mr.next_due_date IS NOT NULL
        AND sa.care_status IN ('in_shelter', 'fostered')
-       AND mr.next_due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+       AND mr.next_due_date <= ?
      ORDER BY mr.next_due_date ASC
      LIMIT 30`,
-    [safeDays]
+    [cutoffStr]
   );
 
   return rows.map((row) => {
-    const days = Number(row.days_until_due);
+    const dueStr =
+      row.next_due_date instanceof Date
+        ? row.next_due_date.toISOString().slice(0, 10)
+        : String(row.next_due_date).slice(0, 10);
+    const [y, m, d] = dueStr.split('-').map(Number);
+    const dueUtc = Date.UTC(y, (m || 1) - 1, d || 1);
+    const days = Math.round((dueUtc - todayUtc) / (24 * 60 * 60 * 1000));
     let urgency = 'upcoming';
     if (days < 0) urgency = 'overdue';
     else if (days <= 7) urgency = 'due_soon';
-    return { ...row, days_until_due: days, urgency };
+    return { ...row, next_due_date: dueStr, days_until_due: days, urgency };
   });
 };
 

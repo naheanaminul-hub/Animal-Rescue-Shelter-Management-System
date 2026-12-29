@@ -32,7 +32,7 @@ const LISTING_SELECT = `
 `;
 
 const SORT_SQL = {
-  newest: 'FIELD(m.status, \'active\', \'sold\', \'inactive\'), m.created_at DESC',
+  newest: "CASE m.status WHEN 'active' THEN 1 WHEN 'sold' THEN 2 WHEN 'inactive' THEN 3 ELSE 4 END, m.created_at DESC",
   price_asc: 'm.price ASC, m.created_at DESC',
   price_desc: 'm.price DESC, m.created_at DESC',
 };

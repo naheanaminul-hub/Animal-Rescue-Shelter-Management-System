@@ -42,7 +42,7 @@ const ANIMAL_SELECT = `
     sa.age_label,
     sa.gender,
     sa.color,
-    DATE_FORMAT(sa.intake_date, '%Y-%m-%d') AS intake_date,
+    sa.intake_date,
     sa.health_status,
     sa.care_status,
     sa.kennel_code,
@@ -63,7 +63,7 @@ const ANIMAL_SELECT = `
       WHERE mr.animal_id = sa.id
     ) AS medical_records_count,
     (
-      SELECT DATE_FORMAT(MIN(mr.next_due_date), '%Y-%m-%d')
+      SELECT MIN(mr.next_due_date)
       FROM medical_records mr
       WHERE mr.animal_id = sa.id AND mr.next_due_date IS NOT NULL
     ) AS next_medical_due
@@ -109,7 +109,7 @@ const listShelters = async ({ city, status, search } = {}) => {
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const [rows] = await pool.query(
-    `${SHELTER_SELECT} ${whereClause} ORDER BY FIELD(s.status, 'active', 'full', 'inactive'), s.created_at DESC`,
+    `${SHELTER_SELECT} ${whereClause} ORDER BY CASE s.status WHEN 'active' THEN 1 WHEN 'full' THEN 2 WHEN 'inactive' THEN 3 ELSE 4 END, s.created_at DESC`,
     params
   );
 
@@ -220,7 +220,7 @@ const listShelterAnimals = async ({
   const [animals] = await pool.query(
     `${ANIMAL_SELECT}
      ${whereClause}
-     ORDER BY FIELD(sa.care_status, 'in_shelter', 'fostered', 'adopted', 'released'), sa.created_at DESC`,
+     ORDER BY CASE sa.care_status WHEN 'in_shelter' THEN 1 WHEN 'fostered' THEN 2 WHEN 'adopted' THEN 3 WHEN 'released' THEN 4 ELSE 5 END, sa.created_at DESC`,
     params
   );
 

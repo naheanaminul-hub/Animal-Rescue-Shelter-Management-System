@@ -148,7 +148,7 @@ const listAnimals = async ({
   const [animals] = await pool.query(
     `${ANIMAL_SELECT}
      ${whereClause}
-     ORDER BY FIELD(a.status, 'available', 'pending', 'adopted'), a.created_at DESC
+     ORDER BY CASE a.status WHEN 'available' THEN 1 WHEN 'pending' THEN 2 WHEN 'adopted' THEN 3 ELSE 4 END, a.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
   );
@@ -334,7 +334,7 @@ const listMyRequests = async ({ applicantId, status = 'all' }) => {
   const [requests] = await pool.query(
     `${REQUEST_SELECT}
      WHERE ${conditions.join(' AND ')}
-     ORDER BY FIELD(r.status, 'pending', 'approved', 'rejected', 'cancelled'), r.created_at DESC`,
+     ORDER BY CASE r.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'rejected' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END, r.created_at DESC`,
     params
   );
 
@@ -386,7 +386,7 @@ const listManageRequests = async ({ userId, role, status = 'all', animalId = nul
   const [requests] = await pool.query(
     `${REQUEST_SELECT}
      ${whereClause}
-     ORDER BY FIELD(r.status, 'pending', 'approved', 'rejected', 'cancelled'), r.created_at DESC`,
+     ORDER BY CASE r.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'rejected' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END, r.created_at DESC`,
     params
   );
 

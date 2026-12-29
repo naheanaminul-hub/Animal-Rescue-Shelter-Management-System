@@ -6,7 +6,7 @@
 **Tech Stack:**
 - **Frontend:** React.js (Vite), Tailwind CSS, React Router, Axios
 - **Backend:** Node.js, Express.js
-- **Database:** MySQL (`mysql2`)
+- **Database:** MySQL (`mysql2`) / Supabase PostgreSQL (`pg`)
 - **Authentication:** JWT (`jsonwebtoken`, `bcryptjs`)
 - **Image Storage:** Cloudinary (`cloudinary`, `multer`)
 - **AI / Image Matching:** Python, Flask, OpenCV
@@ -18,16 +18,20 @@
 ```text
 Animal-Rescue-Shelter-Management-System/
 ├── README.md                            # Setup, architecture & run instructions
+├── render.yaml                          # Render Blueprint for Backend & Python AI Service
 ├── .gitignore                           # Global ignore rules (Node, Python, env)
 ├── Documentation/                       # Project docs, SRS & sprint tracker
 │   ├── BACKLOG.md                       # Master backlog, features & sprint tracker
+│   ├── DEPLOYMENT_INFINITYFREE_SUPABASE.md # Step-by-step InfinityFree + Render + Supabase guide
 │   ├── Software Requerment engineering srs.md
 │   └── about project.md
 │
-├── database/                            # MySQL schema & seed scripts
-│   ├── schema.sql                       # Core database & modular table schemas
+├── database/                            # MySQL & Supabase PostgreSQL schema/seed scripts
+│   ├── schema.sql                       # Local MySQL schema (10 tables)
+│   ├── supabase_schema.sql              # Supabase PostgreSQL schema (10 tables + triggers)
 │   └── seeds/
-│       └── seed.sql                     # Realistic Bangladesh demo/seed data script
+│       ├── seed.sql                     # Local MySQL demo seed script
+│       └── supabase_seed.sql            # Supabase PostgreSQL demo seed script
 │
 ├── backend/                             # Node.js + Express.js REST API
 │   ├── package.json
@@ -100,6 +104,9 @@ Animal-Rescue-Shelter-Management-System/
 │   ├── tailwind.config.js
 │   ├── postcss.config.js
 │   ├── .env.example
+│   ├── .env.production.example          # Production API URL template for InfinityFree build
+│   ├── public/
+│   │   └── .htaccess                    # Apache SPA rewrite rules for InfinityFree htdocs/
 │   └── src/
 │       ├── main.jsx                     # React root entry
 │       ├── App.jsx                      # App routing
@@ -165,6 +172,7 @@ Animal-Rescue-Shelter-Management-System/
 │
 └── ai-service/                          # Python + OpenCV Image Matching Service
     ├── requirements.txt
+    ├── requirements-render.txt          # Headless OpenCV + Gunicorn for Render Linux deploy
     ├── .env.example
     ├── app.py                           # Flask API (/health, /api/match)
     └── services/

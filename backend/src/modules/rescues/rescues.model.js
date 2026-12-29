@@ -106,8 +106,8 @@ const listRescues = async ({
     `${RESCUE_SELECT}
      ${whereClause}
      ORDER BY
-       FIELD(r.status, 'reported', 'dispatched', 'rescued', 'closed'),
-       FIELD(r.severity, 'critical', 'high', 'medium', 'low'),
+       CASE r.status WHEN 'reported' THEN 1 WHEN 'dispatched' THEN 2 WHEN 'rescued' THEN 3 WHEN 'closed' THEN 4 ELSE 5 END,
+       CASE r.severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 WHEN 'low' THEN 4 ELSE 5 END,
        r.created_at DESC
      LIMIT ? OFFSET ?`,
     [...params, safeLimit, offset]
@@ -273,7 +273,7 @@ const listResponders = async () => {
     `SELECT id, name, email, phone, role
      FROM users
      WHERE role IN ('volunteer', 'shelter_staff', 'admin') AND status = 'active'
-     ORDER BY FIELD(role, 'volunteer', 'shelter_staff', 'admin'), name ASC`
+     ORDER BY CASE role WHEN 'volunteer' THEN 1 WHEN 'shelter_staff' THEN 2 WHEN 'admin' THEN 3 ELSE 4 END, name ASC`
   );
   return rows;
 };

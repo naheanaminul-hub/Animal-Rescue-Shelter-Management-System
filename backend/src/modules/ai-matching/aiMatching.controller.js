@@ -72,7 +72,7 @@ const findMatchesForPost = async (req, res, next) => {
         p.age_estimate,
         p.location,
         p.city,
-        DATE_FORMAT(p.event_date, '%Y-%m-%d') AS event_date,
+        p.event_date,
         p.description,
         p.image_url,
         p.status,

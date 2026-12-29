@@ -25,7 +25,7 @@ A full-stack, modular web platform connecting pet owners, rescue volunteers, ani
 |---|---|
 | **Frontend** | React 18, Vite 6, Tailwind CSS 3, React Router v7, Axios, Lucide Icons |
 | **Backend API** | Node.js, Express.js, `mysql2`, `bcryptjs`, `jsonwebtoken`, `multer`, Cloudinary SDK |
-| **Database** | MySQL / MariaDB (`InnoDB`, normalized foreign keys & indexes) |
+| **Database** | MySQL / MariaDB (`mysql2`, local dev) & Supabase PostgreSQL (`pg`, cloud deploy) |
 | **AI Service** | Python 3.11+, Flask, OpenCV (`opencv-python`), NumPy, Requests |
 
 ---
@@ -34,12 +34,16 @@ A full-stack, modular web platform connecting pet owners, rescue volunteers, ani
 
 ```text
 Animal-Rescue-Shelter-Management-System/
+├── render.yaml                   # Free Render Blueprint (Backend + Python AI Service)
 ├── Documentation/
-│   └── BACKLOG.md                # Full file tree, feature matrix & Sprint 1–10 tracker
+│   ├── BACKLOG.md                # Full file tree, feature matrix & Sprint 1–10 tracker
+│   └── DEPLOYMENT_INFINITYFREE_SUPABASE.md # Step-by-step InfinityFree + Render + Supabase guide
 ├── database/
-│   ├── schema.sql                # Complete 10-table relational MySQL schema
+│   ├── schema.sql                # Local MySQL 10-table schema
+│   ├── supabase_schema.sql       # Supabase PostgreSQL 10-table schema
 │   └── seeds/
-│       └── seed.sql              # Presentation-ready Bangladesh demo dataset
+│       ├── seed.sql              # Local MySQL Bangladesh demo dataset
+│       └── supabase_seed.sql     # Supabase PostgreSQL Bangladesh demo dataset
 ├── backend/
 │   ├── package.json
 │   ├── .env.example
@@ -243,15 +247,15 @@ Save captured screenshots under `Documentation/screenshots/` to display them her
 
 ## Deployment Guide
 
-1. **Database (Managed MySQL — Aiven / Railway / AWS RDS):**
-   - Provision a MySQL 8+ instance and run `database/schema.sql`.
-   - Optionally run `database/seeds/seed.sql` for demo environments (rotate the seeded admin password immediately in production).
-2. **Python OpenCV AI Service (Render / Railway / Docker):**
-   - Deploy `ai-service/` with `gunicorn` (e.g., `gunicorn -w 2 -b 0.0.0.0:$PORT app:app`) using `opencv-python-headless` in Linux containers if GUI libraries are unavailable.
-   - Copy the deployed service URL into the backend `AI_SERVICE_URL` variable.
-3. **Backend API (Render / Railway / VPS):**
-   - Deploy `backend/` with `NODE_ENV=production`, strong `JWT_SECRET`, managed `DB_*` credentials, live `CLOUDINARY_*` keys (recommended over ephemeral local disk), `AI_SERVICE_URL`, and `CLIENT_URL` pointing to your deployed frontend origin.
-   - Start command: `npm start`.
-4. **Frontend SPA (Vercel / Netlify):**
-   - Root directory: `frontend/`, build command: `npm run build`, output directory: `dist/`.
-   - Set `VITE_API_BASE_URL=https://<your-backend-domain>/api` and add SPA fallback routing (`/* -> /index.html`).
+### Free Cloud Stack: InfinityFree (Frontend) + Render (Backend & AI) + Supabase (PostgreSQL)
+
+Follow the complete step-by-step guide in [`Documentation/DEPLOYMENT_INFINITYFREE_SUPABASE.md`](Documentation/DEPLOYMENT_INFINITYFREE_SUPABASE.md):
+
+1. **Database (Supabase PostgreSQL):**
+   - Run `database/supabase_schema.sql` (and optionally `database/seeds/supabase_seed.sql`) inside Supabase SQL Editor.
+   - Copy the **IPv4 Session Pooler** `DATABASE_URL` (`*.pooler.supabase.com`) for Render.
+2. **Backend & Python OpenCV AI Service (Render Blueprint — `render.yaml`):**
+   - Connect this GitHub repository to Render via **New + → Blueprint** to auto-provision both `pawrescue-ai` (`ai-service/requirements-render.txt` + `gunicorn`) and `pawrescue-backend` (`DB_CLIENT=postgres`, `DATABASE_URL`, `CLOUDINARY_*`, `CLIENT_URL`).
+3. **Frontend SPA on InfinityFree (`htdocs/`):**
+   - Copy `frontend/.env.production.example` to `frontend/.env.production` with your live Render backend URL (`VITE_API_BASE_URL=https://<your-backend>.onrender.com/api`).
+   - Run `npm run build` in `frontend/` and upload everything inside `frontend/dist/` (including `.htaccess`, `index.html`, and `assets/`) directly into InfinityFree's `htdocs/` folder.

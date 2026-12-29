@@ -1,0 +1,20 @@
+# Apache SPA Rewrite Rules for InfinityFree (React Router)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve existing files and folders directly (JS, CSS, images, icons)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Route all other paths to index.html so React Router handles them
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Prevent stale index.html caching after re-uploads
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>
