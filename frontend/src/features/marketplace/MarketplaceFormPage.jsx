@@ -213,7 +213,7 @@ export default function MarketplaceFormPage() {
           {isEditMode ? 'Edit Marketplace Listing' : 'Post a Marketplace Listing'}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Share clear photos, honest details, and fair pricing with the PawRescue BD community.
+          Share clear photos, honest details, and fair pricing with the PetHaven community.
         </p>
       </div>
 

@@ -121,7 +121,7 @@ export default function ShelterModal({ isOpen, onClose, editingShelter, onSaved 
               minLength={3}
               value={formData.name}
               onChange={handleChange}
-              placeholder="e.g., PawRescue Dhaka Care Center"
+              placeholder="e.g., PetHaven Dhaka Care Center"
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
             />
           </div>

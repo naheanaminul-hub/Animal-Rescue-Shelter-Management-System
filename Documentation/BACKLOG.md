@@ -106,7 +106,8 @@ Animal-Rescue-Shelter-Management-System/
 │   ├── .env.example
 │   ├── .env.production.example          # Production API URL template for InfinityFree build
 │   ├── public/
-│   │   └── .htaccess                    # Apache SPA rewrite rules for InfinityFree htdocs/
+│   │   ├── .htaccess                    # Apache SPA rewrite rules for InfinityFree htdocs/
+│   │   └── favicon.svg                  # Custom PetHaven kitten & puppy favicon
 │   └── src/
 │       ├── main.jsx                     # React root entry
 │       ├── App.jsx                      # App routing
@@ -118,6 +119,7 @@ Animal-Rescue-Shelter-Management-System/
 │       │   └── ToastContext.jsx         # Global toast notifications
 │       ├── components/
 │       │   ├── common/                  # Reusable UI components
+│       │   │   ├── PetHavenLogo.jsx     # Custom illustrated PetHaven logo & wordmark
 │       │   │   ├── ProtectedRoute.jsx   # Auth & role-based route guard
 │       │   │   └── DetailPageSkeleton.jsx # Shimmer loading skeleton for detail pages
 │       │   └── layout/

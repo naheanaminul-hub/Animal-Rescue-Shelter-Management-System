@@ -1,4 +1,4 @@
-# PawRescue BD — Animal Rescue & Shelter Management System
+# PetHaven — Animal Rescue & Shelter Management System
 
 A full-stack, modular web platform connecting pet owners, rescue volunteers, animal shelters, and administrators across Bangladesh for emergency rescue coordination, lost-and-found recovery powered by **Python + OpenCV AI image matching**, verified pet ownership claims, adoption workflows, community pet listings, and veterinary medical tracking.
 

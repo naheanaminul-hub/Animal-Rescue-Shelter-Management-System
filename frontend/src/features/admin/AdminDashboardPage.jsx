@@ -370,7 +370,7 @@ export default function AdminDashboardPage() {
                         onClick={() =>
                           openConfirm({
                             title: 'Ban User Account?',
-                            description: `Permanently ban ${u.name} (${u.email}) from accessing PawRescue BD?`,
+                            description: `Permanently ban ${u.name} (${u.email}) from accessing PetHaven?`,
                             confirmLabel: 'Ban User',
                             tone: 'danger',
                             onConfirm: async () => {
@@ -1181,7 +1181,7 @@ export default function AdminDashboardPage() {
                     openConfirm({
                       title: nextVerified ? 'Verify Shelter?' : 'Revoke Shelter Verification?',
                       description: nextVerified
-                        ? `Mark "${s.name}" as an officially verified PawRescue BD shelter?`
+                        ? `Mark "${s.name}" as an officially verified PetHaven shelter?`
                         : `Remove verified status from "${s.name}"?`,
                       confirmLabel: nextVerified ? 'Verify Shelter' : 'Unverify',
                       tone: nextVerified ? 'primary' : 'warning',
@@ -1262,7 +1262,7 @@ export default function AdminDashboardPage() {
               <PawPrint className="h-5 w-5" />
             </span>
             <div>
-              <span className="block leading-none">PawRescue BD</span>
+              <span className="block leading-none">PetHaven</span>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Admin Console
               </span>

@@ -60,7 +60,7 @@ export default function RegisterPage() {
         role: formData.role,
         password: formData.password,
       });
-      showToast('Account created! Welcome to PawRescue BD.', 'success');
+      showToast('Account created! Welcome to PetHaven.', 'success');
       navigate('/profile', { replace: true });
     } catch (err) {
       setError(

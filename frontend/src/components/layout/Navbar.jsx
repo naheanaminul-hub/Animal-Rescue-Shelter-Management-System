@@ -1,16 +1,54 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Ambulance, Building2, HeartHandshake, LayoutDashboard, LogOut, Menu, PawPrint, Plus, ShieldCheck, Stethoscope, Store, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Ambulance,
+  Building2,
+  ChevronDown,
+  ClipboardList,
+  HeartHandshake,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Plus,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+  Store,
+  User,
+  X,
+} from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import PetHavenLogo from '../common/PetHavenLogo';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const navRef = useRef(null);
+
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null); // 'adopt' | 'services' | 'account' | null
   const [pendingClaimsCount, setPendingClaimsCount] = useState(0);
+
+  // Close dropdowns & mobile drawer on route change
+  useEffect(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // Close dropdowns when clicking outside navbar
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -37,259 +75,394 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
+    setOpenMenu(null);
     setMobileOpen(false);
-    showToast('Signed out successfully.', 'info');
+    showToast('Signed out of PetHaven.', 'info');
     navigate('/');
   };
 
-  const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition ${
-      isActive
-        ? 'bg-primary-50 text-primary-700'
-        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+  const toggleMenu = (name) => {
+    setOpenMenu((prev) => (prev === name ? null : name));
+  };
+
+  const isAdoptActive = location.pathname.startsWith('/adoptions');
+  const isServicesActive = ['/lost-found', '/rescues', '/shelters', '/medical', '/marketplace', '/claims'].some(
+    (prefix) => location.pathname.startsWith(prefix)
+  );
+
+  const topLinkClass = ({ isActive }) =>
+    `text-sm font-semibold transition-colors ${
+      isActive ? 'text-[#C86A1A]' : 'text-[#5C3A21] hover:text-[#C86A1A]'
     }`;
 
+  const dropdownItemClass =
+    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#5C3A21] transition hover:bg-[#FBF6EE] hover:text-[#C86A1A]';
+
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_2px_rgba(15,23,42,0.03)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm">
-            <PawPrint className="h-5 w-5" />
-          </span>
-          <span className="tracking-tight">
-            PawRescue <span className="text-primary-600">BD</span>
-          </span>
+    <header
+      ref={navRef}
+      className="sticky top-0 z-40 border-b border-[#EFE3D2] bg-[#FBF6EE]/95 backdrop-blur-md"
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        {/* Left: Brand Logo */}
+        <Link to="/" className="shrink-0 transition hover:opacity-90">
+          <PetHavenLogo size="md" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          <NavLink to="/" end className={navLinkClass}>
+        {/* Center: Clean, Organized Navigation Links */}
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
+          <NavLink to="/" end className={topLinkClass}>
             Home
           </NavLink>
-          <NavLink to="/lost-found" className={navLinkClass}>
-            Lost &amp; Found
-          </NavLink>
-          <NavLink to="/adoptions" className={navLinkClass}>
-            <HeartHandshake className="h-4 w-4" />
-            <span>Adopt</span>
-          </NavLink>
-          <NavLink to="/marketplace" className={navLinkClass}>
-            <Store className="h-4 w-4" />
-            <span>Marketplace</span>
-          </NavLink>
-          <NavLink to="/rescues" className={navLinkClass}>
-            <Ambulance className="h-4 w-4 text-rose-500" />
-            <span>Rescue</span>
-          </NavLink>
-          <NavLink to="/shelters" className={navLinkClass}>
-            <Building2 className="h-4 w-4" />
-            <span>Shelters</span>
-          </NavLink>
-          {isAuthenticated && (
-            <NavLink to="/claims" className={navLinkClass}>
-              <ShieldCheck className="h-4 w-4" />
-              <span>Claims</span>
+
+          {/* Adopt Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('adopt')}
+              aria-expanded={openMenu === 'adopt'}
+              className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
+                isAdoptActive || openMenu === 'adopt'
+                  ? 'text-[#C86A1A]'
+                  : 'text-[#5C3A21] hover:text-[#C86A1A]'
+              }`}
+            >
+              <span>Adopt</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  openMenu === 'adopt' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {openMenu === 'adopt' && (
+              <div className="animate-fade-in absolute left-0 top-full mt-3 w-60 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
+                <Link to="/adoptions" className={dropdownItemClass}>
+                  <HeartHandshake className="h-4 w-4 text-[#C86A1A]" />
+                  <span>Browse Available Pets</span>
+                </Link>
+                {isAuthenticated && (
+                  <Link to="/adoptions/my-requests" className={dropdownItemClass}>
+                    <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                    <span>My Adoption Requests</span>
+                  </Link>
+                )}
+                {user && ['admin', 'shelter_staff'].includes(user.role) && (
+                  <Link to="/adoptions/manage" className={dropdownItemClass}>
+                    <LayoutDashboard className="h-4 w-4 text-[#C86A1A]" />
+                    <span>Manage Adoption Listings</span>
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Services Dropdown (Rescue, Lost & Found, Shelters, Marketplace, Claims) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('services')}
+              aria-expanded={openMenu === 'services'}
+              className={`inline-flex items-center gap-1 text-sm font-semibold transition-colors ${
+                isServicesActive || openMenu === 'services'
+                  ? 'text-[#C86A1A]'
+                  : 'text-[#5C3A21] hover:text-[#C86A1A]'
+              }`}
+            >
+              <span>Services</span>
               {pendingClaimsCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C86A1A] px-1 text-[10px] font-bold text-white">
                   {pendingClaimsCount}
                 </span>
               )}
-            </NavLink>
-          )}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  openMenu === 'services' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {openMenu === 'services' && (
+              <div className="animate-fade-in absolute left-0 top-full mt-3 w-72 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
+                <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+                  Rescue &amp; Recovery
+                </p>
+                <Link to="/lost-found" className={dropdownItemClass}>
+                  <Search className="h-4 w-4 text-[#C86A1A]" />
+                  <span>Lost &amp; Found (+ AI Match)</span>
+                </Link>
+                <Link to="/lost-found/new" className={dropdownItemClass}>
+                  <Plus className="h-4 w-4 text-[#C86A1A]" />
+                  <span>Report Missing or Found Pet</span>
+                </Link>
+                <Link to="/rescues" className={dropdownItemClass}>
+                  <Ambulance className="h-4 w-4 text-rose-600" />
+                  <span>Emergency Rescue Hub</span>
+                </Link>
+                <Link to="/rescues/new" className={dropdownItemClass}>
+                  <Plus className="h-4 w-4 text-rose-600" />
+                  <span>Report Emergency Rescue</span>
+                </Link>
+
+                <div className="my-1.5 border-t border-[#EFE3D2]" />
+                <p className="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+                  Care &amp; Community
+                </p>
+                <Link to="/shelters" className={dropdownItemClass}>
+                  <Building2 className="h-4 w-4 text-[#C86A1A]" />
+                  <span>Partner Shelters</span>
+                </Link>
+                <Link to="/marketplace" className={dropdownItemClass}>
+                  <Store className="h-4 w-4 text-[#C86A1A]" />
+                  <span>Pet Marketplace</span>
+                </Link>
+                {isAuthenticated && (
+                  <>
+                    <Link to="/medical" className={dropdownItemClass}>
+                      <Stethoscope className="h-4 w-4 text-[#C86A1A]" />
+                      <span>Medical Records</span>
+                    </Link>
+                    <Link to="/claims" className={dropdownItemClass}>
+                      <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                      <span className="flex-1">Ownership Claims</span>
+                      {pendingClaimsCount > 0 && (
+                        <span className="rounded-full bg-[#C86A1A] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {pendingClaimsCount}
+                        </span>
+                      )}
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <a
+            href="/#how-it-works"
+            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+          >
+            How it works
+          </a>
+          <a
+            href="/#testimonials"
+            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+          >
+            Testimonials
+          </a>
+          <a
+            href="/#contact"
+            className="text-sm font-semibold text-[#5C3A21] transition-colors hover:text-[#C86A1A]"
+          >
+            Contact Us
+          </a>
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
-          <Link
-            to="/lost-found/new"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-3.5 py-2 text-sm font-semibold text-primary-700 transition hover:bg-primary-100"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Report Pet</span>
-          </Link>
-
+        {/* Right: Clean Auth / Account Buttons */}
+        <div className="hidden items-center gap-3 lg:flex">
           {isAuthenticated ? (
             <>
               {user?.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#4A2C16] px-4 py-2 text-sm font-semibold text-[#FBF6EE] shadow-sm transition hover:bg-[#3A2110]"
                 >
-                  <LayoutDashboard className="h-4 w-4 text-emerald-400" />
+                  <LayoutDashboard className="h-4 w-4 text-[#F3B06B]" />
                   <span>Admin</span>
                 </Link>
               )}
-              <Link
-                to="/profile"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary-500/40 hover:bg-slate-50"
-              >
-                <User className="h-4 w-4 text-primary-600" />
-                <span className="max-w-[120px] truncate">{user?.name}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Logout</span>
-              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => toggleMenu('account')}
+                  aria-expanded={openMenu === 'account'}
+                  className="inline-flex items-center gap-2 rounded-md border border-[#C86A1A]/50 bg-[#FFFDF9] px-4 py-2 text-sm font-semibold text-[#4A2C16] transition hover:bg-[#F4ECDF]"
+                >
+                  <User className="h-4 w-4 text-[#C86A1A]" />
+                  <span className="max-w-[120px] truncate">{user?.name}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-[#7A5C43] transition-transform ${
+                      openMenu === 'account' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {openMenu === 'account' && (
+                  <div className="animate-fade-in absolute right-0 top-full mt-3 w-56 rounded-xl border border-[#E8DAC6] bg-[#FFFDF9] p-2 shadow-xl shadow-[#4A2C16]/10">
+                    <div className="border-b border-[#EFE3D2] px-3 py-2">
+                      <p className="truncate text-sm font-bold text-[#4A2C16]">{user?.name}</p>
+                      <p className="truncate text-xs text-[#8B6B4F]">{user?.email}</p>
+                    </div>
+                    <div className="mt-1 space-y-0.5">
+                      <Link to="/profile" className={dropdownItemClass}>
+                        <User className="h-4 w-4 text-[#C86A1A]" />
+                        <span>My Profile</span>
+                      </Link>
+                      <Link to="/adoptions/my-requests" className={dropdownItemClass}>
+                        <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                        <span>Adoption Requests</span>
+                      </Link>
+                      <Link to="/claims" className={dropdownItemClass}>
+                        <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                        <span className="flex-1">Ownership Claims</span>
+                        {pendingClaimsCount > 0 && (
+                          <span className="rounded-full bg-[#C86A1A] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            {pendingClaimsCount}
+                          </span>
+                        )}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span>Log Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>
               <Link
                 to="/login"
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-md border border-[#C86A1A]/55 bg-[#FBF6EE] px-5 py-2 text-sm font-semibold text-[#5C3A21] transition hover:bg-[#F3E7D5]"
               >
-                Login
+                Log In
               </Link>
               <Link
                 to="/register"
-                className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
+                className="rounded-md bg-[#C86A1A] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#C86A1A]/20 transition hover:bg-[#AE5810]"
               >
-                Register
+                Sign Up
               </Link>
             </>
           )}
         </div>
 
+        {/* Mobile Hamburger Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+          className="inline-flex items-center justify-center rounded-md border border-[#E8DAC6] p-2 text-[#5C3A21] transition hover:bg-[#F4ECDF] lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
+      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="animate-fade-in border-t border-slate-200 bg-white px-4 py-4 shadow-lg md:hidden">
-          <div className="flex flex-col space-y-1.5 text-sm font-semibold text-slate-700">
-            <NavLink to="/" end onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              Home
-            </NavLink>
-            <NavLink to="/lost-found" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              Lost &amp; Found
-            </NavLink>
-            <NavLink to="/adoptions" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              <HeartHandshake className="h-4 w-4" />
-              <span>Adopt a Pet</span>
-            </NavLink>
-            <NavLink to="/marketplace" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              <Store className="h-4 w-4" />
-              <span>Pet Marketplace</span>
-            </NavLink>
-            <NavLink to="/rescues" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              <Ambulance className="h-4 w-4 text-rose-500" />
-              <span>Emergency Rescue</span>
-            </NavLink>
-            <NavLink to="/shelters" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-              <Building2 className="h-4 w-4" />
-              <span>Shelters</span>
-            </NavLink>
-            {isAuthenticated && (
-              <NavLink to="/medical" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-                <Stethoscope className="h-4 w-4" />
-                <span>Medical Records</span>
-              </NavLink>
-            )}
-            {isAuthenticated && (
-              <NavLink
-                to="/adoptions/my-requests"
-                onClick={() => setMobileOpen(false)}
-                className={navLinkClass}
-              >
-                <span>My Adoption Requests</span>
-              </NavLink>
-            )}
-            {user && ['admin', 'shelter_staff'].includes(user.role) && (
-              <NavLink
-                to="/adoptions/manage"
-                onClick={() => setMobileOpen(false)}
-                className={navLinkClass}
-              >
-                <span>Manage Adoptions</span>
-              </NavLink>
-            )}
-            {isAuthenticated && (
-              <NavLink to="/claims" onClick={() => setMobileOpen(false)} className={navLinkClass}>
-                <ShieldCheck className="h-4 w-4" />
-                <span>Ownership Claims</span>
-                {pendingClaimsCount > 0 && (
-                  <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
-                    {pendingClaimsCount}
-                  </span>
-                )}
-              </NavLink>
-            )}
-            <a
-              href="/#services"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50"
-            >
-              Services
-            </a>
-            <a
-              href="/#how-it-works"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50"
-            >
-              How It Works
-            </a>
+        <div className="animate-fade-in border-t border-[#E8DAC6] bg-[#FFFDF9] px-4 py-4 shadow-lg lg:hidden">
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+                Explore
+              </p>
+              <Link to="/" className={dropdownItemClass}>
+                Home
+              </Link>
+              <Link to="/adoptions" className={dropdownItemClass}>
+                <HeartHandshake className="h-4 w-4 text-[#C86A1A]" />
+                <span>Browse Available Pets</span>
+              </Link>
+              <a href="/#how-it-works" onClick={() => setMobileOpen(false)} className={dropdownItemClass}>
+                How it works
+              </a>
+              <a href="/#testimonials" onClick={() => setMobileOpen(false)} className={dropdownItemClass}>
+                Testimonials
+              </a>
+              <a href="/#contact" onClick={() => setMobileOpen(false)} className={dropdownItemClass}>
+                Contact Us
+              </a>
+            </div>
 
-            <Link
-              to="/lost-found/new"
-              onClick={() => setMobileOpen(false)}
-              className="mt-1 flex items-center justify-center gap-1.5 rounded-xl bg-primary-50 py-2.5 text-primary-700"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Report Missing or Found Pet</span>
-            </Link>
+            <div className="space-y-1 border-t border-[#EFE3D2] pt-3">
+              <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-[#9A7B60]">
+                Services
+              </p>
+              <Link to="/lost-found" className={dropdownItemClass}>
+                <Search className="h-4 w-4 text-[#C86A1A]" />
+                <span>Lost &amp; Found (+ AI Match)</span>
+              </Link>
+              <Link to="/rescues" className={dropdownItemClass}>
+                <Ambulance className="h-4 w-4 text-rose-600" />
+                <span>Emergency Rescue</span>
+              </Link>
+              <Link to="/shelters" className={dropdownItemClass}>
+                <Building2 className="h-4 w-4 text-[#C86A1A]" />
+                <span>Partner Shelters</span>
+              </Link>
+              <Link to="/marketplace" className={dropdownItemClass}>
+                <Store className="h-4 w-4 text-[#C86A1A]" />
+                <span>Pet Marketplace</span>
+              </Link>
+              {isAuthenticated && (
+                <>
+                  <Link to="/medical" className={dropdownItemClass}>
+                    <Stethoscope className="h-4 w-4 text-[#C86A1A]" />
+                    <span>Medical Records</span>
+                  </Link>
+                  <Link to="/claims" className={dropdownItemClass}>
+                    <ShieldCheck className="h-4 w-4 text-[#C86A1A]" />
+                    <span className="flex-1">Ownership Claims</span>
+                    {pendingClaimsCount > 0 && (
+                      <span className="rounded-full bg-[#C86A1A] px-2 py-0.5 text-xs font-bold text-white">
+                        {pendingClaimsCount}
+                      </span>
+                    )}
+                  </Link>
+                  <Link to="/adoptions/my-requests" className={dropdownItemClass}>
+                    <ClipboardList className="h-4 w-4 text-[#C86A1A]" />
+                    <span>My Adoption Requests</span>
+                  </Link>
+                </>
+              )}
+            </div>
 
-            <div className="mt-2 border-t border-slate-100 pt-3">
+            <div className="border-t border-[#EFE3D2] pt-3">
               {isAuthenticated ? (
                 <div className="flex flex-col gap-2">
                   {user?.role === 'admin' && (
                     <Link
                       to="/admin"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5 font-bold text-white"
+                      className="flex items-center justify-center gap-2 rounded-md bg-[#4A2C16] px-4 py-2.5 text-sm font-semibold text-[#FBF6EE]"
                     >
-                      <LayoutDashboard className="h-4 w-4 text-emerald-400" />
+                      <LayoutDashboard className="h-4 w-4 text-[#F3B06B]" />
                       <span>Admin Dashboard</span>
                     </Link>
                   )}
                   <Link
                     to="/profile"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 font-semibold text-slate-800"
+                    className="flex items-center justify-center gap-2 rounded-md border border-[#C86A1A]/50 bg-[#FBF6EE] px-4 py-2.5 text-sm font-semibold text-[#4A2C16]"
                   >
-                    <User className="h-4 w-4 text-primary-600" />
+                    <User className="h-4 w-4 text-[#C86A1A]" />
                     <span>{user?.name} (Profile)</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 py-2.5 font-semibold text-rose-600"
+                    className="flex items-center justify-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>Logout</span>
+                    <span>Log Out</span>
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     to="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-xl border border-slate-300 py-2.5 text-center font-semibold text-slate-700"
+                    className="rounded-md border border-[#C86A1A]/55 bg-[#FBF6EE] py-2.5 text-center text-sm font-semibold text-[#5C3A21]"
                   >
-                    Login
+                    Log In
                   </Link>
                   <Link
                     to="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-xl bg-primary-600 py-2.5 text-center font-semibold text-white"
+                    className="rounded-md bg-[#C86A1A] py-2.5 text-center text-sm font-semibold text-white"
                   >
-                    Register
+                    Sign Up
                   </Link>
                 </div>
               )}

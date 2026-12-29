@@ -378,7 +378,7 @@ export default function AnimalListingModal({ isOpen, onClose, editingAnimal, onS
                 name="shelter_name"
                 value={formData.shelter_name}
                 onChange={handleChange}
-                placeholder="e.g., PawRescue Dhaka Care"
+                placeholder="e.g., PetHaven Dhaka Care"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
               />
             </div>

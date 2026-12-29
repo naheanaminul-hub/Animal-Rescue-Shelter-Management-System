@@ -165,7 +165,7 @@ export default function RescueHubPage() {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/20 px-3.5 py-1 text-xs font-bold text-rose-200 ring-1 ring-rose-400/30 backdrop-blur">
               <Radio className="h-3.5 w-3.5 animate-pulse" />
-              <span>PawRescue BD Emergency Dispatch Center</span>
+              <span>PetHaven Emergency Dispatch Center</span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               Rapid Animal Rescue &amp; Volunteer Response
