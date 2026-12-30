@@ -4,49 +4,15 @@ export default function PetHavenLogo({ size = 'md', showTagline = false }) {
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 64 64"
-        fill="none"
-        className={`${iconSize} shrink-0 drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)]`}
-        aria-hidden="true"
+      <span
+        className={`${iconSize} shrink-0 overflow-hidden rounded-full bg-primary-50 ring-2 ring-primary-500/80 shadow-sm`}
       >
-        <circle cx="32" cy="32" r="30" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="1.6" />
-        <path d="M11 45C11 29.5 20.5 18 32 18C43.5 18 53 29.5 53 45Z" fill="#D1FAE5" />
-        <path d="M17 24C21 21 25 22 26 26" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
-        <path d="M47 24C43 21 39 22 38 26" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
-
-        {/* Ginger Kitten (Left) */}
-        <path d="M13 45C13 38.5 16.5 34.5 21.5 34.5C26.5 34.5 29.5 38.5 29.5 45Z" fill="#E89242" />
-        <ellipse cx="21.5" cy="42.5" rx="3.6" ry="3.8" fill="#FEF3C7" />
-        <path d="M15.2 31.5L16.5 24.5L21 28.8Z" fill="#D97A2B" />
-        <path d="M27.8 31.5L26.5 24.5L22 28.8Z" fill="#D97A2B" />
-        <path d="M16.5 30.2L17.2 26.4L19.8 29Z" fill="#FBCFE8" />
-        <path d="M26.5 30.2L25.8 26.4L23.2 29Z" fill="#FBCFE8" />
-        <ellipse cx="21.5" cy="33" rx="6.2" ry="5.3" fill="#ED9B4A" />
-        <ellipse cx="21.5" cy="34.8" rx="3.4" ry="2.2" fill="#FFFBEB" />
-        <circle cx="19.2" cy="32.4" r="1.05" fill="#0F172A" />
-        <circle cx="23.8" cy="32.4" r="1.05" fill="#0F172A" />
-        <circle cx="19.6" cy="32" r="0.35" fill="#FFFFFF" />
-        <circle cx="24.2" cy="32" r="0.35" fill="#FFFFFF" />
-        <path d="M20.6 34.1L21.5 35.1L22.4 34.1Z" fill="#9F1239" />
-
-        {/* Friendly Brown Puppy (Right) */}
-        <path d="M31.5 46C31.5 37.5 35.5 33.5 41 33.5C46.5 33.5 50.5 37.5 50.5 46Z" fill="#7D4F32" />
-        <ellipse cx="41" cy="43" rx="4.4" ry="4.6" fill="#F3E8DC" />
-        <ellipse cx="32.8" cy="29.5" rx="3.4" ry="6.2" transform="rotate(18 32.8 29.5)" fill="#5B351E" />
-        <ellipse cx="49.2" cy="29.5" rx="3.4" ry="6.2" transform="rotate(-18 49.2 29.5)" fill="#5B351E" />
-        <circle cx="41" cy="28.5" r="7.4" fill="#8E5A38" />
-        <ellipse cx="41" cy="31.4" rx="4.5" ry="3.4" fill="#F5ECE3" />
-        <circle cx="38.3" cy="27.3" r="1.2" fill="#0F172A" />
-        <circle cx="43.7" cy="27.3" r="1.2" fill="#0F172A" />
-        <circle cx="38.7" cy="26.8" r="0.4" fill="#FFFFFF" />
-        <circle cx="44.1" cy="26.8" r="0.4" fill="#FFFFFF" />
-        <ellipse cx="41" cy="30.2" rx="1.8" ry="1.25" fill="#0F172A" />
-        <path d="M39.3 32.1C40.1 33 41.9 33 42.7 32.1" stroke="#5B351E" strokeWidth="1.1" strokeLinecap="round" />
-
-        <path d="M12 46.5C21 44.8 43 44.8 52 46.5" stroke="#059669" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
+        <img
+          src="/images/pethaven-logo.jpg"
+          alt="PetHaven logo"
+          className="h-full w-full scale-110 object-cover object-center"
+        />
+      </span>
 
       <span className="flex flex-col leading-none">
         <span className={`font-display ${textSize} font-extrabold tracking-tight text-slate-900`}>
