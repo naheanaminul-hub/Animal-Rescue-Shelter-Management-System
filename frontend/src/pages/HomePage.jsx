@@ -26,7 +26,7 @@ const HERO_PHOTOS = [
     alt: 'Smiling golden dog ready for adoption',
   },
   {
-    src: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=720&q=85',
+    src: '/images/cat-hero.jpg',
     alt: 'Ginger and white tabby cat',
   },
   {
@@ -198,7 +198,7 @@ export default function HomePage() {
           {/* Left Column: Headline, Copy, Primary & Secondary Buttons, Social Proof */}
           <div className="space-y-6 lg:col-span-6">
             <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight text-primary-700 sm:text-5xl lg:text-[3.2rem]">
-              Pawsitive Change: Open Your Heart to a Pet That Needs You
+              Save Animals. Spread Kindness. Make a Difference.
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-slate-600 sm:text-[1.08rem]">

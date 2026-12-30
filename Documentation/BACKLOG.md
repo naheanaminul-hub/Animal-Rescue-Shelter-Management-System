@@ -107,7 +107,8 @@ Animal-Rescue-Shelter-Management-System/
 │   ├── .env.production.example          # Production API URL template for InfinityFree build
 │   ├── public/
 │   │   ├── .htaccess                    # Apache SPA rewrite rules for InfinityFree htdocs/
-│   │   └── favicon.svg                  # Custom PetHaven kitten & puppy favicon
+│   │   ├── favicon.svg                  # Custom PetHaven kitten & puppy favicon
+│   │   └── images/                      # Custom cat photography assets
 │   └── src/
 │       ├── main.jsx                     # React root entry
 │       ├── App.jsx                      # App routing

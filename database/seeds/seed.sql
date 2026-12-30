@@ -58,7 +58,7 @@ INSERT INTO lost_found_posts (
     'Uttara Sector 7 Park Road', 'Dhaka', DATE_SUB(CURDATE(), INTERVAL 4 DAY),
     'Indoor white Persian cat slipped out through balcony door. Blue-green eyes, pink velvet collar with tiny bell. Shy around loud traffic.',
     '+8801911445566', '3,000 BDT',
-    'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
+    '/images/cat-kitten.jpg',
     'active'
   ),
   (
@@ -67,7 +67,7 @@ INSERT INTO lost_found_posts (
     'Uttara Sector 6 Main Road', 'Dhaka', DATE_SUB(CURDATE(), INTERVAL 2 DAY),
     'Found hiding near a pharmacy in Sector 6. Litter trained, calm, and eats dry cat food. Currently kept safely at Dhaka Paws Sanctuary.',
     '+8801711220011', NULL,
-    'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80',
+    '/images/cat-balcony.jpg',
     'active'
   );
 

@@ -7,6 +7,15 @@ const getAiServiceBaseUrl = () => {
   return (process.env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 };
 
+const resolveImageUrlForAi = (imageUrl, req) => {
+  if (!imageUrl || /^https?:\/\//i.test(imageUrl)) return imageUrl;
+  const normalizedPath = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
+  const origin =
+    req.get('origin') ||
+    (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+  return `${origin.replace(/\/+$/, '')}${normalizedPath}`;
+};
+
 const checkAiHealth = async (req, res) => {
   try {
     const response = await axios.get(`${getAiServiceBaseUrl()}/health`, { timeout: 5000 });
@@ -116,10 +125,10 @@ const findMatchesForPost = async (req, res, next) => {
       aiResponse = await axios.post(
         `${getAiServiceBaseUrl()}/api/match`,
         {
-          target_url: targetPost.image_url,
+          target_url: resolveImageUrlForAi(targetPost.image_url, req),
           candidates: candidateRows.map((row) => ({
             id: row.id,
-            image_url: row.image_url,
+            image_url: resolveImageUrlForAi(row.image_url, req),
           })),
           min_score: minScore,
           limit,
