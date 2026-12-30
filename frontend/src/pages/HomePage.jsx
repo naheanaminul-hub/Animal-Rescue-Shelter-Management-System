@@ -510,15 +510,15 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-5 pt-2 text-xs text-emerald-200">
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5" />
-                <span>+880 1700-000000</span>
+                <span>+880 1558-984626</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Mail className="h-3.5 w-3.5" />
-                <span>care@pethaven.org</span>
+                <span>23103314@iubat.edu</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" />
-                <span>Dhaka &amp; Chattogram Partner Shelters</span>
+                <span>14/03, Sector-13, Mirpur, Dhaka-1216</span>
               </span>
             </div>
           </div>
